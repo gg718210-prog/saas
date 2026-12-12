@@ -8,6 +8,7 @@ layout(location=0) in vec4 a;
 layout(location=1) in vec4 b;
 uniform vec4 view,origin,style,bend,wall,cam,morph,flight;
 uniform float time;
+uniform vec2 pointer;
 uniform int mode,kind;
 out vec4 light;
 out vec2 uv;
@@ -16,7 +17,10 @@ const vec3 hot=vec3(.938,.813,.591), gold=vec3(.821,.549,.154), deep=vec3(.419,.
 float hw,hh,angle,reach,az,phase,wallX;
 vec3 projectPoint(vec3 p){
  float w=max(.08,6.-p.z);
- return vec3(p.xy*6./(w*vec2(hw,hh)),w);
+ vec2 screen=p.xy*6./(w*vec2(hw,hh));
+ vec2 delta=screen-pointer;
+ if(mode<2)screen+=delta*.38*exp(-dot(delta,delta)*9.);
+ return vec3(screen,w);
 }
 vec3 fan(float t){
  float stepLen=t*reach/20.;
@@ -268,6 +272,9 @@ function finish(){
  gl.uniform2f(fx.stepUV,0,0)
  gl.drawArrays(gl.TRIANGLES,0,3)
 }
+let pointer=[4,4],target=[4,4]
+addEventListener("pointermove",e=>{if(e.pointerType==="mouse")target=[2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight]})
+document.addEventListener("pointerleave",()=>target=[4,4])
 return function render(time,intro,T,mobile){
  bind(targets[0])
  gl.clear(gl.COLOR_BUFFER_BIT)
@@ -275,6 +282,8 @@ return function render(time,intro,T,mobile){
  gl.enable(gl.BLEND)
  gl.blendFunc(gl.ONE,gl.ONE)
  gl.uniform1f(line.time,time)
+ pointer=pointer.map((n,i)=>n+(target[i]-n)*.12)
+ gl.uniform2fv(line.pointer,reduced.matches?[4,4]:pointer)
  const hw=1.607695*innerWidth/innerHeight
  const m=mobile?.7:1
  function draw(mode,count,origin,style,{kind=0,dof=.65,bend=[1,0,0,0],wall=[0,0,.01,0],cam=[0,0,0,m],morph=[0,0,0,0],flight=[1,0,0,0]}={}){
@@ -327,3 +336,4 @@ return function render(time,intro,T,mobile){
  finish()
 }
 }
+

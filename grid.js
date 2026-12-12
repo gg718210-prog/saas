@@ -23,6 +23,7 @@ window.addEventListener('ambrel-user',event=>{
  loadGrid()
  update()
 })
+window.addEventListener("restore-plan",e=>{state={...defaults,...e.detail};try{localStorage.setItem(key,JSON.stringify(state))}catch{};update()})
 const format=n=>n.toLocaleString('en-US',{maximumFractionDigits:1})
 const money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'})
 const profiles=[[.46,.38,.28,.52,.36],[.18,.24,.31,.26,.21],[.6,.6,.6,.6,.6]]
@@ -40,6 +41,7 @@ function model(config,prior=false){
  return {bars,total,capacity,stored,peak,payout}
 }
 function save(){
+ window.dispatchEvent(new CustomEvent("ambrel-plan",{detail:state}))
  try{localStorage.setItem(key,JSON.stringify(state))}catch{}
  update()
 }
@@ -207,3 +209,4 @@ document.addEventListener('click',e=>{
 })
 update()
 })()
+

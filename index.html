@@ -7,11 +7,18 @@
 <title>Ambrel Grid — Next-Generation Energy Networks</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="fibres.js"></script>
-<script defer src="story.js"></script><script defer src="grid.js"></script>
+<script defer src="lang.js"></script><script defer src="story.js"></script><script defer src="grid.js"></script>
 <script defer src="vendor/supabase.js"></script>
 <script defer src="supabase-config.js"></script>
-<script defer src="auth.js"></script>
-</head>
+
+<link rel="stylesheet" href="studio.css">
+<script defer src="vendor/d3.min.js"></script>
+<script defer src="vendor/topojson-client.min.js"></script>
+<script defer src="vendor/world.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="scenes.js"></script>
+<script defer src="cloud.js"></script><script defer src="advisor.js"></script><script defer src="studio.js"></script>
+<script defer src="auth.js"></script></head>
 <body>
 <div id="track"></div>
 <main id="stage">
@@ -24,7 +31,7 @@
 <button data-go="10.9">Solutions</button>
 <button data-action="price">Pricing</button>
 </nav>
-<div class="user-links"><button id="account" aria-haspopup="dialog">Sign up</button><button class="pill" data-action="setup">Get started</button></div>
+<div class="user-links"><button class="locale">RU</button><button id="account" aria-haspopup="dialog">Sign up</button><button class="pill" id="launch">Dashboard</button></div>
 </header>
 <section id="hero">
 <div class="label">Grid Intelligence</div>
@@ -62,7 +69,11 @@
 </div>
 </section>
 </main>
+<div id="studio" hidden></div><div id="notice" role="status"></div>
 <dialog aria-labelledby="modal-title"><form method="dialog"><button aria-label="Close">×</button></form><div id="view"></div></dialog>
 </body></html>
+
+
+
 
 

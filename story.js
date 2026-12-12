@@ -81,6 +81,7 @@ try{render=fibres($('canvas'))}catch(err){console.error(err)}
 const position=()=>Math.min(18,Math.max(0,scrollY/(innerHeight*.22)))
 let introDone=false,start,prev,s=position(),entered=[null,null],lastTau
 function frame(now){
+ if(!$("#studio").hidden){requestAnimationFrame(frame);return}
  start??=now
  const staticMode=reduced.matches
  const target=position()
@@ -120,4 +121,5 @@ function frame(now){
 addEventListener('resize',()=>lastTau=null)
 reduced.addEventListener('change',()=>lastTau=null)
 requestAnimationFrame(frame)
+
 
