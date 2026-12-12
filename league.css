@@ -1,0 +1,52 @@
+﻿#studio .navlinks [data-do=tab8]:not(.active){color:#f7d48e;background:#d7ac5110}
+#studio .navlinks [data-do=tab8] svg{stroke-width:1.75}
+#studio #league{position:relative;isolation:isolate;--energy:#efbd66}
+#league:before{content:'';position:absolute;inset:-12px 0 0;z-index:-1;background:radial-gradient(ellipse at 42% 28%,color-mix(in srgb,var(--energy) 15%,transparent),transparent 72%);transition:background .6s}
+#league.emergency:before{background:radial-gradient(ellipse at 45% 28%,#cf492a44,transparent 70%)}
+#league .leagueHead,#league .gameRow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#league .leagueHead{padding-bottom:15px}
+#studio #league .leagueHead button{border-color:transparent;background:none}
+#studio #league .leagueHead button.chosen{color:#f6cb84;background:#efb56318;border-color:#efb56348}
+#league .gameStats{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 18px;border:1px solid #ffffff15;background:#1a1713d9;border-radius:16px}
+#league .gameStats>div{padding:15px 20px;position:relative}
+#league .gameStats>div+div{border-left:1px solid #ffffff15}
+#league .gameStats b{font-size:clamp(16px,1.55vw,24px);margin:0;font-weight:500;letter-spacing:-.03em}
+#league .gameStats>div:first-child b{color:#f6cb84}
+#league progress{accent-color:var(--energy);width:100%;height:7px;margin:2px 0 14px;display:block}
+#league .gameStats progress{height:5px;margin:3px 0 0}
+#studio #league small{padding:0;line-height:1.45;background:none;color:#bfb5a7}
+#league small:before{display:none}
+#league .gameRow{padding:12px 0;border-bottom:1px solid #ffffff10;overflow-wrap:anywhere}
+#league h3 .gameRow{padding:0;border-bottom:0}
+#league .gameRow>div:last-child{color:#f8d7a4}
+#league .emblem{display:inline-grid;place-items:center;min-width:32px;min-height:32px;padding:4px 7px;font-size:13px;font-weight:600;background:#14120f;border-radius:9px;color:var(--ink);border:1px solid currentColor}
+#league .tag{font-size:12px;color:#aca28f}
+#league .cityFrame{position:relative;overflow:hidden;border-radius:12px;background:#0e1420}
+#studio #city3d{height:clamp(320px,32vw,540px);width:100%;display:block}
+#studio #city3d[hidden]{display:none}
+#league .skyLabel,#league .cityTitle{position:absolute;pointer-events:none;left:15px;padding:6px 12px;color:white;background:#080b12ba;border:1px solid #ffffff20;border-radius:12px}
+#league .skyLabel{top:14px;font-size:12px}
+#league .cityTitle{bottom:12px;font-size:17px;font-weight:500;overflow-wrap:anywhere;max-width:90%}
+#league .flights{margin-top:12px;gap:4px}
+#studio #league .flights button{font-size:12px;padding:7px 8px}
+#studio #league input[type=color]{height:47px;padding:5px}
+#league button:disabled{opacity:.48;cursor:default}
+#league .letters{max-height:300px;overflow:auto}
+#league .letters div{margin:8px 0;padding:9px 13px;background:#ffffff0b;border-radius:12px;overflow-wrap:anywhere;max-width:90%}
+#league .letters .outbound{margin-left:auto;background:#d9af5921}
+#league form{margin-top:14px}
+#league #gameNote:not(:empty){padding:9px 14px;margin-bottom:12px;border:1px solid #ffffff16;border-radius:8px;color:#b0d7b6;background:#171813}
+#league #gameNote.warn:not(:empty){color:#ffb191}
+#league[aria-busy=true] button{cursor:progress}
+#studio #league .fine{font-size:12px}
+#studio #league+.credit{display:none}
+@media(min-width:961px) and (max-width:1190px){#studio #league .twocol{grid-template-columns:minmax(0,1.3fr) minmax(260px,1fr)}}
+@media(max-width:740px){
+ #league .gameStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #league .gameStats>div{padding:9px 12px}
+ #league .leagueHead .bar{gap:4px}
+ #studio #league .leagueHead button{font-size:12px;padding:8px}
+ #league .gameRow{gap:7px}
+ #studio #city3d{height:300px}
+}
+@media(prefers-reduced-motion:no-preference){#league .gameStats{animation:appear .24s ease-out}}

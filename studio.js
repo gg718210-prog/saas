@@ -6,6 +6,8 @@ const money=n=>'$'+num(n,0), mw=t('MW','МВт'),mwh=t('MWh','МВт·ч')
 const types=t(['Wind','Solar','Hydro','Battery','Consumer'],['ВЭС','СЭС','ГЭС','Батарея','Потребитель'])
 const tabs=t(['Overview','Network','3D builder','Scenarios','Economics','Assistant','Activity','Profile'],['Обзор','Карта сети','3D-конструктор','Сценарии','Экономика','Ассистент','Журнал','Профиль'])
 const symbols=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M12 2a10 10 0 1 0 .01 0M2 12h20M12 2q-9 10 0 20 9-10 0-20','M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10','M2 12h5l4-9 3 18 4-9h4','M3 20h18M5 16v-4m6 4V8m6 8V4','M12 2q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10z','M3 12a9 9 0 1 0 3-7L3 8M3 3v5h5M12 7v5l4 2','M12 3a4 4 0 1 0 .01 0M4 21a8 8 0 0 1 16 0']
+tabs.push(t("Grid League","Энерголига"))
+symbols.push("M6 3h12v5a6 6 0 0 1-12 0zM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 2v6m-5 1h10")
 const icon=i=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${symbols[i]}"/></svg>`
 const button=(a,label,cls='')=>`<button data-do="${a}" class="${cls}">${label}</button>`
 const field=(key,label,value,min=0,max=1000000,step='any')=>`<label>${label}<input required type="number" name="${key}" value="${Number(value)}" min="${min}" max="${max}" step="${step}"></label>`
@@ -34,7 +36,7 @@ const store=gridStorage(data=>{
  state=data
  if(!state.nodes.some(n=>n.id===selected))selected=state.nodes[0].id
  if(state.plan)window.dispatchEvent(new CustomEvent('restore-plan',{detail:state.plan}))
- if(!root.hidden){render();weather()}
+ if(!root.hidden&&tab!==8){render();weather()}
 },status=>{
  cloud=status
  if($('#cloud'))$('#cloud').textContent=reports[cloud]
@@ -43,9 +45,10 @@ store.login()
 window.addEventListener('ambrel-user',e=>{
  const id=e.detail||''
  if(uid===id)return
- uid=id;answer='';lastAlert='';tab=0;loc=null;editing=false;selected=1
+ window.gridAccent=null;uid=id;answer='';lastAlert='';tab=0;loc=null;editing=false;selected=1
  if(!uid)close()
  store.login(id)
+ if(!root.hidden&&$("#league"))render()
 })
 window.addEventListener('ambrel-plan',e=>{
  state.plan=structuredClone(e.detail)
@@ -88,7 +91,7 @@ function warning(r){
  return [r.short>.01?t('Unserved load','Дефицит')+' '+num(r.short)+' '+mw:'',r.capacity&&r.stored/r.capacity<.2?t('Low charge','Низкий заряд'):'',E.islands(state).length>1?t('Grid split','Сеть разделена'):'',state.nodes.some(n=>!n.on)?t('Equipment offline','Есть отключения'):''].filter(Boolean).join(' · ')
 }
 function tick(){
- if(root.hidden||document.hidden)return
+ if(root.hidden||document.hidden||tab===8)return
  const r=E.forecast(state,1,true)[0],msg=warning(r)
  const warningKey=msg.replace(/[\d.,]+/g,'')
  if(msg&&warningKey!==lastAlert)notify(msg)
@@ -358,15 +361,20 @@ function render(){
  scene?.dispose();scene=null
  const p=state.profile
  root.innerHTML=`<div class="rail"><button data-do="exit" class="home">${$('.brand svg').outerHTML.replaceAll('gold','brandGold')} Ambrel Grid</button>
- <div class="navlinks">${tabs.map((name,i)=>button('tab'+i,icon(i)+name,i===tab?'active':'')).join('')}</div>
+ <div class="navlinks">${[0,8,1,2,3,4,5,6,7].map(i=>button('tab'+i,icon(i)+tabs[i],i===tab?'active':'')).join('')}</div>
  ${button('exit','← '+t('Landing page','На главную'))}</div>
  <div class="desk">
  <div class="toolbar"><div><h2>${tabs[tab]}</h2><button id="health" data-do="tab3"></button></div>
  <div class="bar"><button id="cloud" data-do="sync">${reports[cloud]}</button>${button('lang',ru?'EN':'RU')}${button('tab7',avatarIcon(p)+' '+esc(p.name||t('Profile','Профиль')),'avatar')}</div></div>
  <div id="conflict" hidden></div>
- ${[overview,network,network,scenarios,economics,assistant,activity,profile][tab]()}
+ ${[overview,network,network,scenarios,economics,assistant,activity,profile,()=>'<div id="league"></div>'][tab]()}
  <div class="credit">${t('Simulation · Weather','Симуляция · Погода')} <span id="source">${weatherStatus}</span> · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · Natural Earth</div></div>`
  tick();chart()
+ if(tab===8){
+  $("#health").hidden=true
+  $("#cloud").hidden=true
+  scene=mountLeague($("#league"),uid)
+ }
  if(tab===7)mountPhotoEditor(p)
  if($('#scene'))scene=gridScene($('#scene'),tab===2?'build':tab===0?'globe':mode,state,selected,{
   select:id=>{selected=id;loc=null;editing=false;if(tab===0)tab=1;render()},
@@ -378,10 +386,10 @@ function open(){
  tab=0
  try{
   const saved=sessionStorage.getItem('studio-locale-tab')
-  if(saved&&/^[0-7]$/.test(saved))tab=+saved
+  if(saved&&/^[0-8]$/.test(saved))tab=+saved
   sessionStorage.removeItem('studio-locale-tab')
  }catch{}
- loc=null;render();weather();root.scrollTop=0
+ loc=null;render();if(tab!==8)weather();root.scrollTop=0
 }
 function close(){
  scene?.dispose();root.hidden=true;root.replaceChildren();$('#stage').inert=false
@@ -491,8 +499,10 @@ setInterval(tick,4000)
 window.addEventListener('ambrel-ready',()=>{
  try{if(root.hidden&&sessionStorage.getItem('studio-locale-tab'))open()}catch{}
 })
-setInterval(()=>{if(!root.hidden&&!document.hidden){weather();chart()}},900000)
+setInterval(()=>{if(!root.hidden&&!document.hidden&&tab!==8){weather();chart()}},900000)
 })()
+
+
 
 
 

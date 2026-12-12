@@ -7,7 +7,7 @@
  const colors=['#efbc69','#ffe9b8','#88cbd4','#c1d9a8','#d59d84']
  return function mount(canvas,mode,s,selected,events){
   const ctx=canvas.getContext('2d'),globe=mode==='globe',builder=mode==='build'
-  let width,height,projection,points=[],drag,raf,last=0,dirty=true
+  let width,height,projection,points=[],drag,raf,last=0,dirty=true,minute=-1
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   const base=document.createElement('canvas'),bg=base.getContext('2d')
   function size(){
@@ -40,6 +40,21 @@
    geo(net,null,'#826845',.5)
    geo(grid,null,'#efca8f25',.55)
    if(globe){
+    // Solar declination and subsolar longitude (UTC, approximate equation of time).
+    const now=new Date(),day=(now-Date.UTC(now.getUTCFullYear(),0,0))/86400000
+    const b=2*Math.PI*(day-81)/364
+    const equation=9.87*Math.sin(2*b)-7.53*Math.cos(b)-1.5*Math.sin(b)
+    const sunLon=180-360*(day%1)-equation/4
+    const sunLat=23.44*Math.sin(2*Math.PI*(day-80)/365.242)
+    const night=d3.geoCircle().center([sunLon+180,-sunLat])
+    for(let i=0;i<9;i++)geo(night.radius(94-i*1.35)(),'#00071520',null,0)
+    geo(night.radius(90)(),null,'#ffc67858',1)
+    if(d3.geoDistance([lon,lat],[sunLon,sunLat])<Math.PI/2){
+     const [x,y]=projection([sunLon,sunLat])
+     const glow=bg.createRadialGradient(x,y,0,x,y,Math.max(1,radius*.32))
+     glow.addColorStop(0,'#ffdea652');glow.addColorStop(1,'#ffdfa600')
+     geo({type:'Sphere'},glow,null,0)
+    }
     const g=bg.createRadialGradient(width*.43,height*.33,0,width/2,height/2,radius)
     g.addColorStop(0,'#ffcb7828');g.addColorStop(.8,'#0e090424');g.addColorStop(.97,'#060404bc');g.addColorStop(1,'#da9e533d')
     geo({type:'Sphere'},g,'#ecc48088',1)
@@ -71,6 +86,7 @@
    face(high,color)
   }
   function paint(time){
+   if(globe&&minute!==Math.floor(Date.now()/60000)){minute=Math.floor(Date.now()/60000);dirty=true}
    if(!canvas.isConnected){observer.disconnect();return}
    raf=requestAnimationFrame(paint)
    if(!dirty&&(reduced||time-last<32||document.hidden))return
@@ -105,8 +121,9 @@
      if(globe&&d3.geoDistance([lon,lat],c)>Math.PI/2)return null
      return projection(c)
     }
-    ctx.lineWidth=1.5;ctx.strokeStyle=connected?'#edb75eb0':'#ed826755'
-    ctx.shadowBlur=8;ctx.shadowColor='#efaa4e';ctx.beginPath()
+    const tint=/^#[0-9a-f]{6}$/i.test(window.gridAccent)?window.gridAccent:'#edb75e'
+    ctx.lineWidth=1.5;ctx.strokeStyle=connected?tint+'c0':'#ed826755'
+    ctx.shadowBlur=8;ctx.shadowColor=tint;ctx.beginPath()
     let prev=null
     for(let i=0;i<=40;i++){
      const p=at(i/40)
