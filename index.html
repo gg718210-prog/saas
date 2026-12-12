@@ -1,0 +1,68 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e0904">
+<title>Ambrel Grid — Next-Generation Energy Networks</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="fibres.js"></script>
+<script defer src="story.js"></script><script defer src="grid.js"></script>
+<script defer src="vendor/supabase.js"></script>
+<script defer src="supabase-config.js"></script>
+<script defer src="auth.js"></script>
+</head>
+<body>
+<div id="track"></div>
+<main id="stage">
+<canvas aria-hidden="true"></canvas>
+<header>
+<button class="brand" data-go="0"><svg width="40" height="32" viewBox="0 0 42 32" aria-hidden="true"><defs><linearGradient id="gold" x2=".6" y2="1"><stop stop-color="#f4d898"/><stop offset="1" stop-color="#c8913f"/></linearGradient></defs><path fill="url(#gold)" d="M0 29 12 3h8L8 29zm11 0L23 3h8L19 29zm11 0L34 3h8L30 29z"/></svg>Ambrel Grid</button>
+<nav>
+<button data-go="2.35">Product</button>
+<button data-action="features">Features <b>+</b></button>
+<button data-go="10.9">Solutions</button>
+<button data-action="price">Pricing</button>
+</nav>
+<div class="user-links"><button id="account" aria-haspopup="dialog">Sign up</button><button class="pill" data-action="setup">Get started</button></div>
+</header>
+<section id="hero">
+<div class="label">Grid Intelligence</div>
+<h1><span>Next-Generation</span><br><span>Energy Networks</span></h1>
+<p>A resilient platform for storage, routing and load balancing in real time. Plan, monitor and scale clean power without limits.</p>
+<div class="actions"><button class="pill white" data-action="setup">Get started<i aria-hidden="true"></i></button><button class="pill" data-action="demo">Request demo</button></div>
+</section>
+<section id="about" inert>
+<div class="label">About the platform</div>
+<h2><span>One Platform.</span><br><span>Endless Energy Possibilities.</span></h2>
+<p>We unify generation, storage and demand into a single solution — so you can focus on growth, not maintaining the grid.</p>
+</section>
+<section id="solution" inert>
+<div class="label">The Solution</div>
+<h2><span>The Future of Clean Power</span><br><span>Starts Here</span></h2>
+</section>
+<section id="board" aria-label="Interactive dashboard preview" inert>
+<aside></aside>
+<div class="content">
+<div class="row"><h2>Dashboard</h2><small>97%</small><small>Operations</small><button class="tools" data-action="features">Tools +</button></div>
+<div class="grid kpis">
+<div>Total Output<strong>19,270 <em>MWh</em></strong></div>
+<div>Stored<strong>284 <em>MWh</em></strong></div>
+<div>Peak Load<strong>1,140 <em>MW</em></strong></div>
+<div>Credits<strong>12.45K</strong></div>
+</div>
+<div class="row payout">Upcoming Payout<strong>$5,343.00</strong><button data-action="payment">Request Payment →</button></div>
+<div class="panels">
+<article><div class="row"><h3>Output</h3><button class="period" data-action="period">Apr 12–17 ⇄</button></div><div class="chart" role="img" aria-label="Output falls from 86 to 14 percent between April 12 and 17">
+<div style="height:86%"></div><div style="height:58%"></div><div style="height:36%"></div><div style="height:24%"></div><div style="height:14%"></div></div>
+<div class="row dates">Apr 12 <span>Apr 13</span><span>Apr 14</span><span>Apr 15</span><span>Apr 16</span><span>Apr 17</span></div></article>
+<article class="news"><h3>Latest News</h3><div>Apr 17<p>New wind capacity comes online in the northern region</p></div><div>Apr 15<p>Battery reserves cover the evening demand peak</p></div></article>
+</div>
+<h3>Renewable Opportunities</h3><div class="grid tiles"></div>
+</div>
+</section>
+</main>
+<dialog aria-labelledby="modal-title"><form method="dialog"><button aria-label="Close">×</button></form><div id="view"></div></dialog>
+</body></html>
+
+
