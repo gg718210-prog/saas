@@ -19,12 +19,33 @@
     $('#modal-title').focus({preventScroll:true})
   }
 
+  const rules = [
+    ['12+ characters', value => Array.from(value).length >= 12],
+    ['Uppercase letter', value => /\p{Lu}/u.test(value)],
+    ['Lowercase letter', value => /\p{Ll}/u.test(value)],
+    ['Number', value => /\p{Nd}/u.test(value)],
+    ['Special character', value => /[\p{P}\p{S}]/u.test(value)]
+  ]
+
+  function checkPassword(value) {
+    const items = $('#password-rules').children
+    let passed = 0
+    rules.forEach(([,test], i) => {
+      const ok = test(value)
+      items[i].classList.toggle('met',ok)
+      if (ok) passed++
+    })
+    $('#password-progress').textContent = passed+' of '+rules.length+' requirements met'
+    return passed === rules.length
+  }
+
   function form(signup) {
     const title = signup ? 'Create account' : 'Sign in'
     show(title, `<form id="credentials">
       <fieldset ${auth?'':'disabled'}>
         <label>Email address<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
-        <label>Password<input name="password" type="password" required autocomplete="${signup?'new':'current'}-password" ${signup?'minlength="8" placeholder="At least 8 characters"':''}></label>
+        <label>Password<input name="password" type="password" required autocomplete="${signup?'new':'current'}-password" ${signup?'aria-describedby="password-rules password-progress"':''}></label>
+        ${signup?'<div id="password-progress" aria-live="polite"></div><ul id="password-rules">'+rules.map(([label])=>'<li>'+label+'</li>').join('')+'</ul>':''}
         ${signup?'<label>Confirm password<input type="password" name="confirm" required autocomplete="new-password"></label>':''}
         <button class="primary">${title} →</button>
       </fieldset>
@@ -33,9 +54,21 @@
     if (!auth) status('Accounts are unavailable until Supabase is connected. You can still use the simulator as a guest.')
     $('#switch').onclick = () => form(!signup)
     const fields = $('#credentials')
+    if (signup) {
+      checkPassword('')
+      fields.oninput = () => {
+        checkPassword(fields.elements.password.value)
+        status('')
+      }
+    }
     fields.onsubmit = event => {
       event.preventDefault()
       const {email,password,confirm} = fields.elements
+      if (signup && !checkPassword(password.value)) {
+        status('Meet all password requirements to continue.')
+        password.focus()
+        return
+      }
       if (signup && password.value !== confirm.value) {
         status('Passwords do not match.')
         confirm.focus()
@@ -111,3 +144,4 @@
     }
   })
 })()
+

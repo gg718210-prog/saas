@@ -183,3 +183,8 @@ dialog p{font-size:14px;margin:12px 0}
 
 .primary{transition:filter .15s}
 .primary:hover{filter:brightness(1.05)}
+#password-progress{font-size:13px;color:#f4d898;margin-top:-5px}
+#password-rules{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#c3bdb5;margin:9px 0 16px}
+#password-rules li:before{content:"○";display:inline-block;width:17px}
+#password-rules .met{color:#f4d898}
+#password-rules .met:before{content:"✓"}
